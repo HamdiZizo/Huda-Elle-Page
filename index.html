@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elle by Hoda | رمضان 2026</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts: Amiri for Arabic Thuluth Style, Playfair for English accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- Babel for JSX Transpilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        charcoal: '#0a0a0a',
+                        gold: '#D4AF37',
+                        goldMuted: '#b89742',
+                        goldLight: '#E5C76B',
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Lato', 'sans-serif'],
+                        thuluth: ['Amiri', 'serif'],
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #f5f5f5;
+            font-family: 'Amiri', serif;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: rgba(212, 175, 55, 0.3);
+            color: #fff;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 4px;
+        }
+
+        /* Thuluth Typography Styles */
+        .thuluth-text {
+            font-family: 'Amiri', serif;
+            color: #b89742;
+            line-height: 1.8;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-title {
+            font-size: 5rem;
+            font-weight: 700;
+            font-style: italic;
+            color: #997a30;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub-title {
+            font-size: 2.2rem;
+            font-weight: 400;
+            border-bottom: 2px solid rgba(184, 151, 66, 0.3);
+            padding-bottom: 20px;
+            width: fit-content;
+            margin: 0 auto 40px;
+        }
+
+        .body-text {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            font-weight: 400;
+            color: #e0e0e0;
+        }
+
+        /* Ken Burns Animation */
+        @keyframes kenburns {
+            0% {
+                transform: scale(1.0);
+            }
+
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        .ken-burns {
+            animation: kenburns 20s ease-in-out infinite alternate;
+        }
+
+        /* Starfield */
+        .starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: #D4AF37;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.8;
+                transform: scale(1.2);
+            }
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Gold Metallic Text Effect */
+        .gold-metallic {
+            background: linear-gradient(to bottom,
+                    #E5C76B 20%,
+                    #D4AF37 40%,
+                    #b89742 60%,
+                    #997a30 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.2.0",
+      "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+      "framer-motion": "https://esm.sh/framer-motion@10.16.4?external=react,react-dom",
+      "lucide-react": "https://esm.sh/lucide-react@0.294.0?external=react"
+    }
+  }
+  </script>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+        import { ChevronLeft, ChevronRight, Instagram, MessageCircle, ArrowUpLeft } from 'lucide-react';
+
+        // --- Starfield Background ---
+        const Starfield = () => {
+            const stars = Array.from({ length: 40 }, (_, i) => ({
+                id: i, left: Math.random() * 100, top: Math.random() * 100,
+                size: Math.random() * 2 + 1, duration: Math.random() * 3 + 2
+            }));
+
+            return (
+                <div className="starfield">
+                    {stars.map(star => (
+                        <div key={star.id} className="star"
+                            style={{
+                                left: `${star.left}%`, top: `${star.top}%`,
+                                width: `${star.size}px`, height: `${star.size}px`,
+                                '--duration': `${star.duration}s`
+                            }}
+                        />
+                    ))}
+                </div>
+            );
+        };
+
+        // --- Gold Divider ---
+        const GoldDivider = () => (
+            <div className="w-full py-8 md:py-12 flex items-center justify-center">
+                <div className="flex-1 h-px bg-gradient-to-l from-transparent via-gold to-transparent max-w-4xl"></div>
+                <div className="mx-4 w-2 h-2 rotate-45 border border-gold"></div>
+                <div className="flex-1 h-px bg-gradient-to-l from-transparent via-gold to-transparent max-w-4xl"></div>
+            </div>
+        );
+
+        // --- Navbar ---
+        const Navbar = () => (
+            <motion.nav
+                initial={{ y: -100 }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.8, ease: 'easeOut' }}
+                className="fixed top-0 left-0 right-0 z-50 bg-charcoal/90 backdrop-blur-md"
+            >
+                <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-center">
+                    <motion.img
+                        src="https://ik.imagekit.io/xtj3m9hth/image-removebg-preview%20(4).png"
+                        alt="Elle by Hoda"
+                        className="h-12 md:h-14 object-contain"
+                        whileHover={{ scale: 1.05 }}
+                    />
+                </div>
+                <div className="h-px bg-gradient-to-l from-transparent via-gold to-transparent opacity-60"></div>
+            </motion.nav>
+        );
+
+        // --- Hero Section ---
+        const HeroSection = () => {
+            const [isMuted, setIsMuted] = useState(true);
+            const videoRef = useRef(null);
+
+            const toggleMute = () => {
+                if (videoRef.current) {
+                    videoRef.current.muted = !videoRef.current.muted;
+                    setIsMuted(videoRef.current.muted);
+                }
+            };
+
+            return (
+                <section className="min-h-screen flex items-center justify-center relative overflow-hidden px-6 pt-20">
+                    {/* Video Background */}
+                    <div className="absolute inset-0 z-0">
+                        <video
+                            ref={videoRef}
+                            autoPlay
+                            loop
+                            muted={isMuted}
+                            playsInline
+                            className="w-full h-full object-cover opacity-60"
+                        >
+                            <source src="https://cdn.pixabay.com/video/2021/04/13/71018-537443181_large.mp4" type="video/mp4" />
+                            Your browser does not support the video tag.
+                        </video>
+                        <div className="absolute inset-0 bg-gradient-to-b from-charcoal via-charcoal/40 to-charcoal"></div>
+                    </div>
+
+                    <div className="relative z-10 text-center max-w-4xl mx-auto">
+                        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.3 }} className="mb-6">
+                            <span className="text-gold font-sans text-sm md:text-base tracking-[0.2em] uppercase">
+                                Collection Exclusive
+                            </span>
+                        </motion.div>
+
+                        <motion.h1
+                            initial={{ opacity: 0, y: 50 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 1.2, delay: 0.5 }}
+                            className="font-serif text-5xl sm:text-6xl md:text-8xl font-medium leading-tight mb-8"
+                        >
+                            <span className="block text-white">Ramadan 2026</span>
+                            <span className="block gold-metallic mt-2 animate-float" style={{ fontFamily: 'Amiri, serif', fontStyle: 'italic', fontSize: '1.1em' }}>جوهر الأناقة</span>
+                        </motion.h1>
+
+                        <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 1, delay: 1 }}
+                            className="thuluth-text body-text text-gray-300 max-w-2xl mx-auto mb-10 text-2xl md:text-3xl"
+                        >
+                            تحف مطرزة يدوياً صُممت للمرأة العصرية.
+                            <br />
+                            <span className="text-gold font-bold">الأسعار تبدأ من ٢٠٠٠ جنيه مصري.</span>
+                        </motion.p>
+
+                        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.3 }} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                            <motion.a
+                                href="https://wa.me/201018666606"
+                                target="_blank"
+                                whileHover={{ scale: 1.05, boxShadow: '0 0 30px rgba(212, 175, 55, 0.4)' }}
+                                whileTap={{ scale: 0.98 }}
+                                className="group relative px-10 py-4 border-2 border-gold text-gold font-sans text-sm tracking-[0.15em] uppercase overflow-hidden transition-all duration-500 bg-transparent inline-flex items-center justify-center gap-2"
+                            >
+                                <span className="relative z-10 group-hover:text-charcoal transition-colors duration-500 flex items-center gap-2">
+                                    <MessageCircle size={18} />
+                                    واتساب
+                                </span>
+                                <div className="absolute inset-0 bg-gold transform translate-x-full group-hover:translate-x-0 transition-transform duration-500"></div>
+                            </motion.a>
+
+                            <motion.a
+                                href="https://www.instagram.com/elle_by_hoda?igsh=cWRucDdpeTk1OWMy"
+                                target="_blank"
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.98 }}
+                                className="px-10 py-4 border border-gold/50 text-gold font-sans text-sm tracking-[0.15em] uppercase bg-transparent hover:bg-gold/10 transition-all duration-500 inline-flex items-center justify-center gap-2"
+                            >
+                                <Instagram size={18} />
+                                انستجرام
+                            </motion.a>
+
+                            <motion.button
+                                onClick={toggleMute}
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.9 }}
+                                className="mt-4 sm:mt-0 p-3 border border-gold/30 rounded-full text-gold/70 hover:text-gold hover:border-gold transition-all duration-300"
+                                title={isMuted ? "Unmute" : "Mute"}
+                            >
+                                {isMuted ? (
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                                ) : (
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                                )}
+                            </motion.button>
+                        </motion.div>
+                    </div>
+                </section>
+            );
+        };
+
+        // --- Section 1: Royal Cape (Taraft) - Slideshow with Ken Burns ---
+        const Slideshow = ({ images, title, subtitle, description }) => {
+            const [current, setCurrent] = useState(0);
+
+            // Vanilla JS logic wrapped in React Effect
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    setCurrent((prev) => (prev + 1) % images.length);
+                }, 6000);
+                return () => clearInterval(timer);
+            }, []);
+
+            return (
+                <div className="relative w-full h-[80vh] md:h-[90vh] overflow-hidden">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={current}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 1.5 }}
+                            className="absolute inset-0 flex items-center justify-center bg-charcoal"
+                        >
+                            <div className="w-full h-full overflow-hidden">
+                                <img
+                                    src={images[current]}
+                                    alt={`${title} ${current + 1}`}
+                                    className="w-full h-full object-contain ken-burns"
+                                />
+                            </div>
+                        </motion.div>
+                    </AnimatePresence>
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/60 to-transparent"></div>
+
+                    <div className="absolute bottom-0 left-0 right-0 p-8 md:p-16 z-10 flex flex-col items-center text-center">
+                        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }}>
+                            <h2 className="thuluth-text main-title text-4xl md:text-6xl">{title}</h2>
+                            <h3 className="thuluth-text sub-title text-xl md:text-2xl mb-4">{subtitle}</h3>
+                            <p className="thuluth-text body-text text-gray-300 max-w-2xl mx-auto text-base md:text-xl whitespace-pre-line">{description}</p>
+                        </motion.div>
+                    </div>
+
+                    <button onClick={() => setCurrent((prev) => (prev - 1 + images.length) % images.length)} className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-3 border border-gold/50 text-gold hover:bg-gold hover:text-charcoal transition-all duration-300 bg-charcoal/30 backdrop-blur-sm rounded-full">
+                        <ChevronLeft size={24} />
+                    </button>
+                    <button onClick={() => setCurrent((prev) => (prev + 1) % images.length)} className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-3 border border-gold/50 text-gold hover:bg-gold hover:text-charcoal transition-all duration-300 bg-charcoal/30 backdrop-blur-sm rounded-full">
+                        <ChevronRight size={24} />
+                    </button>
+                </div>
+            );
+        };
+
+        // --- Section 2: Heritage (Hiraft) - 3D Hover Cards ---
+        const HoverCards = ({ images, title, subtitle, description }) => {
+            const [hoveredIndex, setHoveredIndex] = useState(null);
+
+            return (
+                <div className="py-16 md:py-24 px-6">
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 1 }}
+                        viewport={{ once: true, margin: "-50px" }}
+                        className="text-center mb-16"
+                    >
+                        <h2 className="thuluth-text main-title text-4xl md:text-7xl gold-metallic">{title}</h2>
+                        <h3 className="thuluth-text sub-title text-xl md:text-3xl border-gold/20">{subtitle}</h3>
+                        <p className="thuluth-text body-text text-gray-300 max-w-2xl mx-auto mt-6 text-xl md:text-2xl">{description}</p>
+                    </motion.div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+                        {images.map((img, i) => (
+                            <motion.div
+                                key={i}
+                                initial={{ opacity: 0, y: 50 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.6, delay: i * 0.1 }}
+                                viewport={{ once: true }}
+                                className="relative aspect-[3/4] overflow-hidden group cursor-pointer bg-neutral-900 rounded-sm"
+                                onMouseEnter={() => setHoveredIndex(i)}
+                                onMouseLeave={() => setHoveredIndex(null)}
+                                style={{ perspective: '1000px' }}
+                            >
+                                <motion.div
+                                    animate={{
+                                        scale: hoveredIndex === i ? 1.02 : 1,
+                                        rotateY: hoveredIndex === i ? 5 : 0, // Faux 3D rotation
+                                    }}
+                                    transition={{ duration: 0.5 }}
+                                    className="w-full h-full bg-charcoal/40 backdrop-blur-sm flex items-center justify-center p-2"
+                                >
+                                    <img src={img} alt={`Heritage ${i + 1}`} className="max-w-full max-h-full object-contain drop-shadow-[0_20px_50px_rgba(212,175,55,0.15)]" />
+                                </motion.div>
+
+                                <div className="absolute inset-0 border border-gold/0 group-hover:border-gold/60 transition-all duration-500 pointer-events-none"></div>
+
+                                <motion.div
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: hoveredIndex === i ? 1 : 0, y: hoveredIndex === i ? 0 : 20 }}
+                                    className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20"
+                                >
+                                    <a href="https://wa.me/201018666606" target="_blank" className="px-6 py-3 bg-gold text-charcoal font-sans text-sm tracking-widest uppercase flex items-center gap-2 hover:bg-goldLight transition-colors duration-300">
+                                        <MessageCircle size={14} />
+                                        احجزي الآن
+                                    </a>
+                                </motion.div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Section 3: Minimalism (Raheft) - Parallax ---
+        const ParallaxSection = ({ images, title, description }) => {
+            const containerRef = useRef(null);
+            const { scrollYProgress } = useScroll({
+                target: containerRef,
+                offset: ["start end", "end start"]
+            });
+
+            const y = useTransform(scrollYProgress, [0, 1], [50, -50]);
+
+            return (
+                <div ref={containerRef} className="min-h-screen flex flex-col lg:flex-row">
+                    <div className="lg:w-1/2 lg:sticky lg:top-0 lg:h-screen flex items-center justify-center p-8 md:p-16 bg-charcoal">
+                        <motion.div
+                            initial={{ opacity: 0, x: 50 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            viewport={{ once: true, margin: "-100px" }}
+                            className="max-w-lg text-center lg:text-right"
+                        >
+                            <h2 className="thuluth-text main-title text-4xl md:text-7xl mb-2 gold-metallic">{title}</h2>
+                            <p className="thuluth-text body-text text-gray-200 text-xl leading-relaxed mt-6 whitespace-pre-line drop-shadow-sm">{description}</p>
+                            <div className="w-16 h-1 bg-gold mx-auto lg:mx-0 lg:mr-auto mt-10 rounded-full shadow-[0_0_15px_rgba(212,175,55,0.5)]"></div>
+                        </motion.div>
+                    </div>
+
+                    <div className="lg:w-1/2 flex flex-col bg-neutral-950">
+                        {images.map((img, i) => (
+                            <motion.div key={i} style={{ y }} className="relative h-[80vh] overflow-hidden flex items-center justify-center p-8">
+                                <img src={img} alt={`Minimalism ${i + 1}`} className="max-w-full max-h-full object-contain drop-shadow-2xl" />
+                                <div className="absolute inset-0 bg-gradient-to-l from-charcoal via-transparent to-transparent opacity-30"></div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Section 4: Noir (Taraft) - Horizontal Scroll ---
+        const HorizontalScroll = ({ images, title, description }) => {
+            return (
+                <div className="py-16 md:py-24">
+                    <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }} className="text-center mb-12 px-6">
+                        <h2 className="thuluth-text main-title text-4xl md:text-6xl">{title}</h2>
+                        <p className="thuluth-text body-text text-gray-300 max-w-2xl mx-auto mt-4 whitespace-pre-line">{description}</p>
+                    </motion.div>
+
+                    <div className="horizontal-scroll flex gap-6 overflow-x-auto px-6 pb-6 scrollbar-hide">
+                        {images.map((img, i) => (
+                            <motion.div
+                                key={i}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.6, delay: i * 0.1 }}
+                                viewport={{ once: true }}
+                                className="scroll-item flex-shrink-0 w-[320px] md:w-[500px] aspect-[4/5] relative group bg-neutral-900/50 backdrop-blur-sm rounded-sm overflow-hidden flex items-center justify-center p-4"
+                            >
+                                <img src={img} alt={`Noir ${i + 1}`} className="max-w-full max-h-full object-contain transition-transform duration-700 group-hover:scale-110" />
+
+                                <div className="absolute inset-0 border-b-4 border-gold/0 group-hover:border-b-gold/80 transition-all duration-500"></div>
+
+                                <div className="absolute top-6 right-6 font-serif text-5xl text-gold/20 group-hover:text-gold/60 transition-colors duration-300">
+                                    0{i + 1}
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2 mt-4 text-gold/60">
+                        <ChevronRight size={16} />
+                        <span className="font-sans text-xs tracking-widest uppercase">اسحبي للاستكشاف</span>
+                        <ChevronLeft size={16} />
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Footer ---
+        const Footer = () => (
+            <footer className="relative py-16 md:py-24">
+                <div className="h-px bg-gradient-to-l from-transparent via-gold to-transparent mb-16"></div>
+
+                <div className="max-w-7xl mx-auto px-6 flex flex-col items-center gap-8">
+                    <motion.img src="https://ik.imagekit.io/xtj3m9hth/image-removebg-preview%20(4).png" alt="Elle by Hoda" className="h-12 object-contain" whileHover={{ scale: 1.05 }} />
+
+                    <div className="flex gap-8">
+                        <motion.a href="https://wa.me/201018666606" target="_blank" whileHover={{ scale: 1.2, color: '#D4AF37' }} className="text-gray-400 hover:text-gold transition-colors duration-300">
+                            <MessageCircle size={28} />
+                        </motion.a>
+                        <motion.a href="https://www.instagram.com/elle_by_hoda?igsh=cWRucDdpeTk1OWMy" target="_blank" whileHover={{ scale: 1.2, color: '#D4AF37' }} className="text-gray-400 hover:text-gold transition-colors duration-300">
+                            <Instagram size={28} />
+                        </motion.a>
+                    </div>
+
+                    <p className="thuluth-text text-gray-500 text-lg">
+                        Elle by Hoda 2026 <br />
+                        <span className="text-sm">جميع الحقوق محفوظة</span>
+                    </p>
+                </div>
+            </footer>
+        );
+
+        // --- Main App Component ---
+        const App = () => {
+            const royalCapeImages = [
+                "https://ik.imagekit.io/xtj3m9hth/image(16).png?updatedAt=1770838496005",
+                "https://ik.imagekit.io/xtj3m9hth/image(14).png?updatedAt=1770838495554",
+                "https://ik.imagekit.io/xtj3m9hth/image(17).png?updatedAt=1770838496637",
+                "https://ik.imagekit.io/xtj3m9hth/image(15).png?updatedAt=1770838497942"
+            ];
+
+            const heritageImages = [
+                "https://ik.imagekit.io/xtj3m9hth/image(10).png?updatedAt=1770838491041",
+                "https://ik.imagekit.io/xtj3m9hth/image(11).png?updatedAt=1770838491104",
+                "https://ik.imagekit.io/xtj3m9hth/image(13).png?updatedAt=1770838494996",
+                "https://ik.imagekit.io/xtj3m9hth/image(19).png?updatedAt=1770838499385"
+            ];
+
+            const minimalismImages = [
+                "https://ik.imagekit.io/xtj3m9hth/image(7).png?updatedAt=1770838497384",
+                "https://ik.imagekit.io/xtj3m9hth/image(8).png?updatedAt=1770838495091",
+                "https://ik.imagekit.io/xtj3m9hth/image(9).png?updatedAt=1770838491547"
+            ];
+
+            const noirImages = [
+                "https://ik.imagekit.io/xtj3m9hth/image(4).png?updatedAt=1770838496227",
+                "https://ik.imagekit.io/xtj3m9hth/image(3).png?updatedAt=1770838494856",
+                "https://ik.imagekit.io/xtj3m9hth/image(5).png?updatedAt=1770838495899",
+                "https://ik.imagekit.io/xtj3m9hth/image(6).png?updatedAt=1770838494930"
+            ];
+
+            return (
+                <div className="relative">
+                    <Starfield />
+                    <Navbar />
+
+                    <main className="relative z-10">
+                        <HeroSection />
+                        <GoldDivider />
+
+                        <Slideshow
+                            images={royalCapeImages}
+                            title="تَرَفْ"
+                            subtitle="حيث تلتقي الهيبة بالنعومة 🤍"
+                            description={`بين تفاصيل التطريز اليدوي الدقيق وفخامة قماش الشمواه، صممنا لكِ "تَرَفْ". قطعة ملكية تأتيكِ بلمسة مخملية تمنحكِ الدفء الذي تحتاجينه في ليالي رمضان، مع إكسسوارات من الحرير الهندي تضفي بريقاً خاصاً على حضورك.
+
+اختياركِ الأول للتميز في أرقى التجمعات.
+
+كوني أول من يقتني هذه القطعة الفريدة من كولكشن "تَرَفْ" 🤍`}
+                        />
+
+                        <GoldDivider />
+
+                        <HoverCards
+                            images={heritageImages}
+                            title="حِرَفْ"
+                            subtitle="حكاية ممتدة من الأصالة 🤍"
+                            description={`لأن التفاصيل هي التي تصنع الفرق، اخترنا لكِ في كولكشن "حِرَفْ" تصاميم تحتفي بالتراث بلمسة عصرية. تم دمج خامة الشمواه الفاخرة مع نقوش يدوية غنية بالألوان، لتعطيكِ إطلالة رمضانية دافئة ومميزة تروي قصة إبداع في كل خيط.
+
+جمالٌ يتحدث عنكِ في كل محفل.`}
+                        />
+
+                        <GoldDivider />
+
+                        <ParallaxSection
+                            images={minimalismImages}
+                            title="رَهَفْ"
+                            description={`للمرأة التي تعشق الأناقة الهادئة والخطوط الواضحة. في كولكشن "رَهَفْ"، تخلينا عن التفاصيل الزائدة لنبرز جمال الخامة ونقاء التصميم. تباين الألوان الأحادية (Monochromatic) يمنحكِ حضوراً قوياً وبسيطاً في آن واحد، ليعبر عن شخصيتك التي تتحدث بهدوء وثقة.
+
+البساطة هي قمة الفخامة.
+
+كوني أول من يتألق بقطع "رَهَفْ" الفريدة 🤍`}
+                        />
+
+                        <GoldDivider />
+
+                        <HorizontalScroll
+                            images={noirImages}
+                            title="تَرَفْ"
+                            description={`للأسود هيبة لا تعرف القيود، وفي كولكشن "تَرَفْ"، أعدنا صياغة هذه الهيبة بتصاميم تنسدل بنعومة الشمواه الفاخر لتمنحكِ حضوراً طاغياً "All Black Power". قطعٌ صُممت لتكون حادة، واضحة، وغير قابلة للمنافسة (Sleek. Sharp. Unapologetic).
+
+الأناقة في أعمق صورها.
+
+تألقي بهيبة الأسود من كولكشن "تَرَفْ" 🖤`}
+                        />
+
+                        <Footer />
+                    </main>
+                </div>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
